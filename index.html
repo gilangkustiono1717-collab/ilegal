@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second Hand Guns | Tactical Store & Cart</title>
+<style>
+:root {
+    --primary: #eba015;
+    --bg-dark: #121417;
+    --text-light: #e0e0e0;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+}
+/* HEADER */
+header {
+    background: #000;
+    padding: 15px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--primary);
+    position: sticky;
+    top: 0;
+}
+.logo {
+    color: var(--primary);
+    font-weight: bold;
+}
+.search-bar {
+    width: 40%;
+    padding: 10px;
+    background: #2d3138;
+    border: none;
+    color: white;
+}
+/* GRID */
+.container {
+    width: 90%;
+    margin: 30px auto;
+}
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    transition: 0.3s;
+}
+.card:hover {
+    transform: translateY(-5px);
+}
+.card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.card h3 {
+    color: black;
+    font-size: 1rem;
+}
+.price {
+    color: #d35400;
+    font-weight: bold;
+}
+/* BUTTON */
+.btn-add {
+    background: var(--primary);
+    border: none;
+    color: white;
+    padding: 10px;
+    width: 100%;
+    cursor: pointer;
+}
+/* CART */
+.cart-btn {
+    background: var(--primary);
+    border: none;
+    color: white;
+    padding: 10px;
+    cursor: pointer;
+}
+#cartSidebar {
+    position: fixed;
+    right: -400px;
+    top: 0;
+    width: 350px;
+    height: 100%;
+    background: #1e2126;
+    padding: 20px;
+    transition: 0.4s;
+    display: flex;
+    flex-direction: column;
+}
+#cartSidebar.active {
+    right: 0;
+}
+/* CART ITEM */
+.cart-item {
+    background: #2d3138;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.cart-info {
+    display: flex;
+    flex-direction: column;
+}
+.cart-price {
+    font-size: 0.8rem;
+    color: var(--primary);
+}
+/* REMOVE BTN */
+.btn-remove {
+    background: linear-gradient(45deg, #ff4d4d, #c0392b);
+    border: none;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+/* FOOTER */
+.cart-footer {
+    margin-top: auto;
+    border-top: 1px solid #444;
+    padding-top: 10px;
+}
+.checkout-btn {
+    background: #27ae60;
+    border: none;
+    color: white;
+    width: 100%;
+    padding: 12px;
+}
+/* OVERLAY */
+.overlay {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+}
+.overlay.active {
+    display: block;
+}
+/* MOBILE */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .search-bar {
+        width: 100%;
+    }
+    .cart-btn {
+        width: 100%;
+    }
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .card h3 {
+        font-size: 0.9rem;
+    }
+    .price {
+        font-size: 0.8rem;
+    }
+    #cartSidebar {
+        width: 100%;
+        right: -100%;
+    }
+}
+</style>
+</head>
+<body>
+<div class="overlay" onclick="toggleCart()"></div>
+<header>
+    <div class="logo">WEAPON</div>
+    <input type="text" id="search" class="search-bar" placeholder="Cari..." onkeyup="filterItems()">
+    <button class="cart-btn" onclick="toggleCart()">🛒 (<span id="cartCount">0</span>)</button>
+</header>
+<!-- CART -->
+<div id="cartSidebar">
+    <div style="display:flex;justify-content:space-between;">
+        <h3>Keranjang</h3>
+        <button onclick="toggleCart()" style="background:none;border:none;color:white;font-size:1.5rem;">&times;</button>
+    </div>
+
+    <div id="cartList"></div>
+
+    <div class="cart-footer">
+        <div>Total: <span id="cartTotalPrice">Rp 0</span></div>
+        <button class="checkout-btn" onclick="checkout()">Checkout</button>
+    </div>
+</div>
+<div class="container">
+    <div class="grid" id="productGrid"></div>
+</div>
+<script>
+const products = [
+    { id: 1, name: "AK 47", price: 12000000, img: "ak 47.jpg" }, 
+    { id: 2, name: "M4", price: 12000000, img: "M4.jpg" }, 
+    { id: 3, name: "STG-44", price: 12000000, img: "stg44.jpg" },
+    { id: 4, name: "SVD Dragunov", price: 22000000, img: "svd.jpg" },
+    { id: 5, name: "AK-12", price: 18000000, img: "1.jpg" },
+    { id: 6, name: "AN94-N", price: 28000000, img: "an94n.jpg" },
+    { id: 7, name: "Mosin Nagant", price: 15000000, img: "2.jpg" },
+    { id: 8, name: "RPD", price: 9000000, img: "rpd.jpg" },
+    { id: 9, name: "PPSH41", price: 32000000, img: "ppsh41.jpg" },
+    { id: 10, name: "SKS", price: 12000000, img: "sks.jpg" },  
+    { id: 11, name: "DP28", price: 15000000, img: "dp28.jpg" },
+    { id: 12, name: "GROZA", price: 19500000, img: "groza.jpg" },
+    { id: 13, name: "FAMAS", price: 23000000, img: "famas.jpg" },
+    { id: 14, name: "Kar98", price: 17000000, img: "kar98.jpg" },
+    { id: 15, name: "SVT-40", price: 80000000, img: "svt-40.jpg" },
+    { id: 16, name: "MG42", price: 810000000, img: "mg42.jpg" },
+    { id: 17, name: "AEK", price: 60000000, img: "aek.jpg" },
+    { id: 18, name: "VAL", price: 18000000, img: "val.jpg" },
+    { id: 19, name: "G3", price: 28000000, img: "g3.jpg" },
+    { id: 20, name: "AKM", price: 240000000, img: "akm.jpg" },
+    { id: 21, name: "FAL", price: 17000000, img: "fal.jpg" },
+    { id: 22, name: "SIG SG 550", price: 21000000, img: "sig sg 550.jpg" },
+    { id: 23, name: "VSS", price: 31000000, img: "vss.jpg" },
+    { id: 24, name: "M1 Garand", price: 25000000, img: "m1 garand.jpg" },
+    { id: 25, name: "M110", price: 35000000, img: "m110.jpg" },
+    { id: 26, name: "AUG", price: 17000000, img: "aug.jpg" },   
+    { id: 27, name: "HK416", price: 40000000, img: "hk416.jpg" },
+    { id: 28, name: "MPX", price: 61000000, img: "mpx.jpg" },
+];
+let cart = [];
+function renderProducts(data) {
+    document.getElementById('productGrid').innerHTML = data.map(p => `
+        <div class="card">
+            <img src="${p.img}" onerror="this.src='https://via.placeholder.com/150'">
+            <h3>${p.name}</h3>
+            <p class="price">Rp ${p.price.toLocaleString('id-ID')}</p>
+            <button class="btn-add" onclick="addToCart(${p.id})">Tambah</button>
+        </div>
+    `).join('');
+}
+
+function toggleCart() {
+    document.getElementById('cartSidebar').classList.toggle('active');
+    document.querySelector('.overlay').classList.toggle('active');
+}
+
+function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    cart.push(product);
+    updateCartUI();
+}
+
+function updateCartUI() {
+    const list = document.getElementById('cartList');
+    document.getElementById('cartCount').innerText = cart.length;
+
+    if (cart.length === 0) {
+        list.innerHTML = "Keranjang kosong";
+        document.getElementById('cartTotalPrice').innerText = "Rp 0";
+        return;
+    }
+
+    list.innerHTML = cart.map((item, i) => `
+        <div class="cart-item">
+            <div class="cart-info">
+                <div>${item.name}</div>
+                <div class="cart-price">Rp ${item.price.toLocaleString('id-ID')}</div>
+            </div>
+            <button class="btn-remove" onclick="removeFromCart(${i})">Hapus</button>
+        </div>
+    `).join('');
+
+    let total = cart.reduce((sum, item) => sum + item.price, 0);
+    document.getElementById('cartTotalPrice').innerText =
+        "Rp " + total.toLocaleString('id-ID');
+}
+
+function removeFromCart(i) {
+    cart.splice(i, 1);
+    updateCartUI();
+}
+
+function filterItems() {
+    const val = document.getElementById('search').value.toLowerCase();
+    renderProducts(products.filter(p => p.name.toLowerCase().includes(val)));
+}
+
+function checkout() {
+    if (cart.length === 0) return alert("Keranjang kosong!");
+    alert("Checkout berhasil!");
+    cart = [];
+    updateCartUI();
+    toggleCart();
+}
+
+renderProducts(products);
+</script>
+
+</body>
+</html>
